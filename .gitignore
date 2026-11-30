@@ -1,0 +1,7 @@
+node_modules
+dist
+*.local
+
+server/config.local.json
+server/data.local.json
+*.tsbuildinfo
