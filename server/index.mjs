@@ -25,6 +25,18 @@ app.use(express.json());
 // ---------------------------------------------------------------- tool detection
 const WHICH = process.platform === 'win32' ? 'where' : 'which';
 
+// Some Windows installers (e.g. winget Insecure.Nmap) put tools in Program Files
+// without adding them to PATH. Append known install dirs so detection and spawn find them.
+if (process.platform === 'win32') {
+  const extraDirs = [
+    'C:\\Program Files (x86)\\Nmap',
+    'C:\\Program Files\\Nmap',
+  ].filter((d) => existsSync(d));
+  const current = (process.env.PATH || '').split(';').map((p) => p.toLowerCase());
+  const missing = extraDirs.filter((d) => !current.includes(d.toLowerCase()));
+  if (missing.length) process.env.PATH = [process.env.PATH, ...missing].join(';');
+}
+
 function locate(bin) {
   return new Promise((resolve) => {
     execFile(WHICH, [bin], { windowsHide: true }, (err, stdout) => {
