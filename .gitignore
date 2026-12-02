@@ -4,4 +4,6 @@ dist
 
 server/config.local.json
 server/data.local.json
+server/assessments.local.json
+server/webscans.local.json
 *.tsbuildinfo

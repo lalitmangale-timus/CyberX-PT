@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { countBySeverity, severities, severityPill } from '../data/findings';
 import type { Finding, Severity } from '../data/types';
 import EmptyState from '../components/EmptyState';
@@ -14,9 +14,12 @@ const kpiMeta: Record<Severity, { color: string; hint: string }> = {
 
 export default function Findings() {
   const { openModal } = useUi();
-  const { findings } = useData();
+  const { findings, reload } = useData();
   const [severity, setSeverity] = useState('all');
   const [kind, setKind] = useState('all');
+
+  // Refresh on mount so findings saved by a scan/workflow show up immediately.
+  useEffect(() => { reload(); }, [reload]);
 
   const counts = countBySeverity(findings);
   const list = findings.filter((f) => (severity === 'all' || f.severity === severity) && (kind === 'all' || f.kind === kind));
@@ -69,7 +72,7 @@ export default function Findings() {
           </div>
         </div>
         {!hasFindings ? (
-          <EmptyState icon="◆" title="No findings yet" hint="Run a scan from the SAST or DAST page — reported findings will show up here." />
+          <EmptyState icon="◆" title="No findings yet" hint="Run an assessment from Scan → Run Tools — parsed findings will show up here." />
         ) : list.length === 0 ? (
           <p className="empty">No findings in this category.</p>
         ) : (

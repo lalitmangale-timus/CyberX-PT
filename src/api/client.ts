@@ -100,6 +100,25 @@ export async function fetchAppData(signal?: AbortSignal): Promise<AppData> {
   return res.json();
 }
 
+export interface NewFinding {
+  title: string;
+  severity: Finding['severity'];
+  kind: Finding['kind'];
+  asset: string;
+  detail: string;
+  fix: string;
+}
+
+export async function postFindings(findings: NewFinding[], incrementScan = true): Promise<{ added: number }> {
+  const res = await fetch('/api/findings', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ findings, incrementScan }),
+  });
+  if (!res.ok) throw new Error(await asError(res));
+  return res.json();
+}
+
 // ---------------------------------------------------------------- settings
 export interface SettingsView {
   llm: {

@@ -467,3 +467,70 @@ html[data-theme='light'] .live-log { background: #0d1b2a; color: #dbe7f3; }
 .ringinner small { font-size: 10px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; }
 
 @media (prefers-reduced-motion: reduce) { .rise, .empty-state, .empty-ico { animation: none !important; } }
+
+
+/* ── New Scan: radar ─────────────────────────────────────────────── */
+.radar-card { background:
+  radial-gradient(130% 120% at 28% 38%, rgba(8,171,163,.08), transparent 60%), var(--panel); }
+.radar-wrap { display: flex; gap: 28px; align-items: center; flex-wrap: wrap; }
+.radar { width: 240px; height: 240px; flex-shrink: 0;
+  border-radius: 14px; background:
+  radial-gradient(circle, rgba(8,171,163,.04) 0 1px, transparent 1px) 0 0 / 14px 14px, var(--input);
+  border: 1px solid var(--line); }
+.radar-ring { fill: none; stroke: var(--accent); stroke-opacity: .28; stroke-width: 1; }
+.radar-grid-line { stroke: var(--accent); stroke-opacity: .14; stroke-width: 1; }
+.radar-beam { stroke: var(--accent); stroke-width: 1.5; stroke-opacity: .85; }
+.radar-center { fill: var(--accent); }
+.radar-blip { fill: var(--accent2); opacity: 0; }
+.radar-sweep { transform-origin: 100px 100px; transform: rotate(-20deg); opacity: .5; }
+.radar.scanning .radar-sweep { opacity: 1; animation: radar-sweep 2.4s linear infinite; }
+.radar.scanning .radar-blip { animation: radar-blip 2.4s ease-in-out infinite; }
+@keyframes radar-sweep { to { transform: rotate(340deg); } }
+@keyframes radar-blip { 0%, 60% { opacity: 0; } 70% { opacity: 1; } 100% { opacity: 0; } }
+
+.radar-side { flex: 1; min-width: 220px; }
+.radar-state { color: var(--accent); letter-spacing: .16em; text-transform: uppercase; font-weight: 800; }
+.radar-state.phase-failed { color: var(--red); }
+.radar-state.phase-stopped { color: var(--amber); }
+.radar-state.phase-complete { color: var(--green); }
+.radar-title { margin: 6px 0 0; font-size: clamp(26px, 3.4vw, 40px); line-height: 1.05; }
+.radar-segments { display: flex; gap: 8px; margin: 18px 0 14px; }
+.radar-segments .seg { flex: 1; height: 5px; border-radius: 99px; background: var(--track); transition: background .3s; }
+.radar-segments .seg.on { background: var(--accent); }
+.radar-segments .seg.live:not(.on) { animation: seg-pulse 1.2s ease-in-out infinite; }
+@keyframes seg-pulse { 0%, 100% { background: var(--track); } 50% { background: color-mix(in srgb, var(--accent) 35%, var(--track)); } }
+.radar-status { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+
+@media (max-width: 560px) { .radar { width: 100%; height: auto; aspect-ratio: 1; max-width: 320px; margin: 0 auto; } }
+@media (prefers-reduced-motion: reduce) {
+  .radar.scanning .radar-sweep, .radar.scanning .radar-blip, .radar-segments .seg.live { animation: none !important; }
+  .radar.scanning .radar-blip { opacity: .9; }
+}
+
+/* ── New Scan: OWASP preview list + detail ───────────────────────── */
+.owasp-grid { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+.owasp-list { display: flex; flex-direction: column; }
+.owasp-row { display: grid; grid-template-columns: 38px 1fr auto; align-items: center; gap: 10px;
+  width: 100%; text-align: left; background: transparent; border: 0; border-left: 3px solid transparent;
+  border-bottom: 1px solid var(--line); padding: 14px 10px; cursor: pointer; color: var(--ink); border-radius: 0; }
+.owasp-row:last-child { border-bottom: 0; }
+.owasp-row:hover { background: color-mix(in srgb, var(--accent) 6%, transparent); }
+.owasp-row.active { background: color-mix(in srgb, var(--accent) 12%, transparent); border-left-color: var(--accent); }
+.owasp-code { color: var(--accent); font-size: 11px; font-weight: 800; letter-spacing: .04em; }
+.owasp-name { font-weight: 600; }
+.owasp-status { font-size: 11px; font-weight: 700; white-space: nowrap; }
+.owasp-status.rs-needs { color: var(--muted); }
+.owasp-status.rs-finding { color: var(--amber); }
+.owasp-status.rs-draft { color: var(--accent); }
+
+/* ── PT Runner: tool picker ───────────────────────────────────────── */
+.runner-tool { border: 1px solid var(--line); transition: border-color .15s, background .15s; }
+.runner-tool:hover:not(:disabled) { border-color: color-mix(in srgb, var(--accent) 45%, var(--line)); }
+.runner-tool.active { border-color: var(--accent); background: color-mix(in srgb, var(--accent) 10%, transparent); }
+.runner-tool:disabled { opacity: .6; }
+
+.detail-panel { border-top: 2px solid var(--accent); animation: detail-in .3s ease; }
+@keyframes detail-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+@media (max-width: 760px) { .owasp-grid { grid-template-columns: 1fr; } }
+@media (prefers-reduced-motion: reduce) { .detail-panel { animation: none; } }

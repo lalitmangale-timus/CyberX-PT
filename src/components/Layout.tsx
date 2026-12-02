@@ -6,8 +6,10 @@ import { useUi } from '../context/UiContext';
 const titles: Record<string, [string, string]> = {
   '/dashboard': ['Workspace / Overview', 'Security Dashboard'],
   '/inventory': ['Workspace / Inventory', 'Asset Inventory'],
+  '/scan/run': ['Workspace / Scan / Run Tools', 'PT Tool Runner'],
   '/scan/sast': ['Workspace / Scan / SAST', 'SAST Scanner'],
   '/scan/dast': ['Workspace / Scan / DAST', 'DAST Scanner'],
+  '/scan/history': ['Workspace / Scan / History', 'Assessment History'],
   '/findings': ['Workspace / Findings', 'Security Findings'],
   '/agents': ['Workspace / AI Agents', 'AI Agent Center'],
   '/report': ['Workspace / Report', 'Reports'],

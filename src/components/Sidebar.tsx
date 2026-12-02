@@ -38,6 +38,7 @@ export default function Sidebar({ open, onNavigate }: Props) {
         </button>
         {scanOpen && (
           <div className="submenu" id="scanChildren">
+            <NavLink to="/scan/run" className={subClass}>▶ &nbsp; Run Tools</NavLink>
             <NavLink to="/scan/sast" className={subClass}>◈ &nbsp; SAST</NavLink>
             <NavLink to="/scan/dast" className={subClass}>◎ &nbsp; DAST</NavLink>
           </div>

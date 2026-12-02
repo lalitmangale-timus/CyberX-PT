@@ -11,7 +11,9 @@ import { existsSync } from 'node:fs';
 import { TOOLS, toolById, validateTarget } from './tools.mjs';
 import { buildHealth } from './health.mjs';
 import { publicSettings, updateSettings, changePassword, ollamaHost, PROVIDER_MODELS, PROVIDER_DEFAULT } from './settings.mjs';
-import { getData, resetData } from './store.mjs';
+import { getData, resetData, addFindings, incrementScans } from './store.mjs';
+import * as assess from './assessments.mjs';
+import * as webscan from './webscan.mjs';
 
 const PORT = process.env.PORT || 8787;
 const SCAN_TIMEOUT_MS = Number(process.env.SCAN_TIMEOUT_MS) || 5 * 60 * 1000;
@@ -20,7 +22,7 @@ const MAX_CONCURRENT = 4;
 
 const app = express();
 app.use(cors());
-app.use(express.json());
+app.use(express.json({ limit: '8mb' })); // evidence screenshots are inline data URLs
 
 // ---------------------------------------------------------------- tool detection
 const WHICH = process.platform === 'win32' ? 'where' : 'which';
@@ -115,6 +117,84 @@ app.get('/api/health', async (_req, res) => {
 // ---------------------------------------------------------------- app data
 app.get('/api/data', (_req, res) => res.json(getData()));
 app.post('/api/data/reset', (_req, res) => res.json(resetData()));
+
+// Persist findings parsed from a scan/workflow run. Input is sanitised to the
+// known Finding fields; the store assigns ids.
+const SEVERITIES = ['Critical', 'High', 'Medium', 'Low'];
+app.post('/api/findings', (req, res) => {
+  const { findings = [], incrementScan = false } = req.body || {};
+  if (!Array.isArray(findings)) return res.status(400).json({ error: 'findings must be an array.' });
+  const clean = findings.slice(0, 500).map((f) => ({
+    title: String(f?.title ?? 'Finding').slice(0, 300),
+    severity: SEVERITIES.includes(f?.severity) ? f.severity : 'Low',
+    kind: f?.kind === 'SAST' ? 'SAST' : 'DAST',
+    asset: String(f?.asset ?? '').slice(0, 200),
+    detail: String(f?.detail ?? '').slice(0, 2000),
+    fix: String(f?.fix ?? '').slice(0, 1000),
+  }));
+  if (clean.length) addFindings(clean);
+  if (incrementScan) incrementScans();
+  res.status(201).json({ added: clean.length, data: getData() });
+});
+
+// ---------------------------------------------------------------- website config scan
+app.post('/api/webscan', async (req, res) => {
+  const { url } = req.body || {};
+  if (!String(url ?? '').trim()) return res.status(400).json({ error: 'A website URL is required.' });
+  try {
+    res.json(await webscan.runScan(url));
+  } catch (e) {
+    res.status(500).json({ error: e.message || 'Scan failed.' });
+  }
+});
+app.get('/api/webscans', (_req, res) => res.json({ scans: webscan.listScans() }));
+app.get('/api/webscans/:id', (req, res) => {
+  const s = webscan.getScan(req.params.id);
+  return s ? res.json(s) : res.status(404).json({ error: 'Scan not found.' });
+});
+
+// ---------------------------------------------------------------- PT assessments
+const notFound = (res) => res.status(404).json({ error: 'Assessment not found.' });
+
+app.get('/api/assessments', (_req, res) => res.json({ assessments: assess.listAssessments(), meta: assess.META }));
+app.post('/api/assessments', (req, res) => {
+  const { name } = req.body || {};
+  if (!String(name ?? '').trim()) return res.status(400).json({ error: 'Assessment name is required.' });
+  res.status(201).json(assess.createAssessment(req.body || {}));
+});
+app.get('/api/assessments/:id', (req, res) => {
+  const a = assess.getAssessment(req.params.id);
+  return a ? res.json(a) : notFound(res);
+});
+app.patch('/api/assessments/:id', (req, res) => {
+  const a = assess.updateAssessment(req.params.id, req.body || {});
+  return a ? res.json(a) : notFound(res);
+});
+app.delete('/api/assessments/:id', (req, res) =>
+  assess.deleteAssessment(req.params.id) ? res.json({ ok: true }) : notFound(res));
+
+app.post('/api/assessments/:id/findings', (req, res) => {
+  const f = assess.addFinding(req.params.id, req.body || {});
+  return f ? res.status(201).json(f) : notFound(res);
+});
+app.patch('/api/assessments/:id/findings/:fid', (req, res) => {
+  const f = assess.updateFinding(req.params.id, req.params.fid, req.body || {});
+  return f ? res.json(f) : notFound(res);
+});
+app.delete('/api/assessments/:id/findings/:fid', (req, res) =>
+  assess.deleteFinding(req.params.id, req.params.fid) ? res.json({ ok: true }) : notFound(res));
+
+app.post('/api/assessments/:id/evidence', (req, res) => {
+  const e = assess.addEvidence(req.params.id, req.body || {});
+  return e ? res.status(201).json(e) : res.status(400).json({ error: 'Assessment or finding not found.' });
+});
+app.delete('/api/assessments/:id/evidence/:eid', (req, res) =>
+  assess.deleteEvidence(req.params.id, req.params.eid) ? res.json({ ok: true }) : notFound(res));
+
+app.post('/api/assessments/:id/retests', (req, res) => {
+  const r = assess.addRetest(req.params.id, req.body || {});
+  return r ? res.status(201).json(r) : res.status(400).json({ error: 'Assessment or finding not found.' });
+});
 
 // ---------------------------------------------------------------- settings
 app.get('/api/settings', (_req, res) => res.json(publicSettings()));
@@ -216,6 +296,17 @@ app.post('/api/scan/start', async (req, res) => {
     return res.status(409).json({ error: `${tool.bin} is not installed or not on PATH.`, install: tool.install });
   }
 
+  // A Windows .cmd/.bat shim (e.g. searchsploit.cmd) can only be launched through
+  // a shell, which re-parses cmd metacharacters — so reject them for batch tools
+  // to prevent command injection. Normal targets never contain these.
+  const isBatch = process.platform === 'win32' && /\.(cmd|bat)$/i.test(resolved);
+  if (isBatch) {
+    const argvCheck = tool.args(target.trim());
+    if (argvCheck.some((a) => /[&|<>^"%!`\n\r]/.test(a))) {
+      return res.status(400).json({ error: 'Target contains characters not allowed for this tool.' });
+    }
+  }
+
   const active = [...runs.values()].filter((r) => r.status === 'running').length;
   if (active >= MAX_CONCURRENT) {
     return res.status(429).json({ error: 'Too many scans running. Try again shortly.' });
@@ -233,7 +324,10 @@ app.post('/api/scan/start', async (req, res) => {
 
   let proc;
   try {
-    proc = spawn(tool.bin, argv, { windowsHide: true });
+    // Launch the exact detected binary. A Windows .cmd/.bat shim must run through
+    // a shell (Node can't spawn it directly); its argv was metacharacter-checked
+    // above. Native binaries run with no shell, so argv is passed verbatim.
+    proc = spawn(resolved, argv, { windowsHide: true, shell: isBatch });
   } catch (e) {
     run.exitCode = -1;
     finish(run, 'error', `Failed to launch ${tool.bin}: ${e.message}`);
