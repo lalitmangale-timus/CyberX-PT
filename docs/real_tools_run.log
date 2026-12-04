@@ -1,0 +1,7 @@
+
+TOOL RESULTS: {'Nmap': ('not_installed', "'nmap' not found on PATH"), 'Nuclei': ('failed', 'Time limit of 120s reached; 2 partial result(s) kept'), 'SQLMap': ('analyst_only', 'Never run automatically; analyst-controlled validation in an authorized lab only'), 'FFUF': ('completed', '3 path(s) discovered'), 'SearchSploit': ('completed', '2 lookup(s), 0 with references, 1 timed out'), 'Semgrep': ('disabled', 'Disabled in tool configuration'), 'Docker': ('environment_only', 'Environment capability, not a vulnerability scanner')}
+STATUS: partial None requests: 13 fixture hits: 1095
+METHODS SEEN BY TARGET: ['GET', 'HEAD']
+FINDINGS: [('FFUF + WebSentinel verification', 'Git repository metadata exposed'), ('Nuclei', 'Missing Cookie SameSite Strict'), ('Nuclei', 'Missing Subresource Integrity'), ('WebSentinel', 'CORS policy trusts arbitrary origins with credentials'), ('WebSentinel', 'Cookie security attributes missing'), ('WebSentinel', 'Credentials form submitted over unencrypted HTTP'), ('WebSentinel', 'Directory listing enabled'), ('WebSentinel', 'Missing Content Security Policy'), ('WebSentinel', 'Missing Referrer-Policy'), ('WebSentinel', 'Missing X-Content-Type-Options'), ('WebSentinel', 'Missing anti-framing protection'), ('WebSentinel', 'Server version disclosure'), ('WebSentinel', 'Site served over unencrypted HTTP'), ('WebSentinel', 'Third-party scripts without Subresource Integrity')]
+.
+1 passed in 339.08s (0:05:39)

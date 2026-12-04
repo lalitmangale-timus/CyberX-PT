@@ -1,0 +1,18 @@
+services:
+  websentinel:
+    build: .
+    # Published on the host loopback interface only — never a public scanning service.
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      WS_API_TOKEN: ${WS_API_TOKEN:-}
+      WS_TARGET_ALLOWLIST: ${WS_TARGET_ALLOWLIST:-}
+    volumes:
+      - websentinel-data:/data
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+
+volumes:
+  websentinel-data:

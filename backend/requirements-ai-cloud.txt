@@ -1,0 +1,2 @@
+# Optional: only needed for the Anthropic cloud provider (official SDK, imported lazily).
+anthropic>=1.0,<2

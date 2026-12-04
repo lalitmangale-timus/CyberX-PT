@@ -1,0 +1,15 @@
+
+STATUS: LLM active qwen3.5:9b Model available. | GPU: [{'name': 'NVIDIA GeForce RTX 5070 Laptop GPU', 'memory_mib': '8151', 'driver': '592.82'}] | offload: {'offload': 'unknown', 'detail': 'Model not loaded or runtime did not report placement.', 'source': 'ollama /api/ps'}
+TEST: {'provider': 'ollama', 'model': 'qwen3.5:9b', 'synthetic': True, 'at': '2026-12-02T15:55:14+00:00', 'ok': True, 'latency_ms': 10077, 'input_tokens': 52, 'output_tokens': 14, 'runtime': {'offload': '85% GPU / 15% CPU', 'size_bytes': 6386069009, 'vram_bytes': 5451095735, 'source': 'ollama /api/ps', 'context_length': 8192, 'eval_duration_ms': 319}, 'detail': 'Model returned the expected JSON.'}
+EVIDENCE_REVIEW completed None 15031 ms 607 / 491 tokens {'offload': '85% GPU / 15% CPU', 'size_bytes': 6386069009, 'vram_bytes': 5451095735, 'source': 'ollama /api/ps', 'context_length': 8192, 'eval_duration_ms': 14105}
+   The stored evidence supports the finding. The provided response excerpt explicitly shows a 'Set-Cookie' header for 'sessionid' that lacks the HttpOnly, SameSite, and Secure attributes.
+COVERAGE_REVIEW completed None 31608 ms 4730 / 907 tokens {'offload': '85% GPU / 15% CPU', 'size_bytes': 6386069009, 'vram_bytes': 5451095735, 'source': 'ollama /api/ps', 'context_length': 8192, 'eval_duration_ms': 28523}
+   The assessment was a 'Quick', unauthenticated, GET/HEAD-only scan of http://127.0.0.1:14082/. It successfully identified configuration issues (missing headers, directory listing, CORS misconfiguration, sensitive file exposure) and version disclosure risks using automated tools (WebSentinel, Nuclei, 
+.
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\lalit\Desktop\CyberX-PT-Tool\WebSentinel\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+1 passed, 1 warning in 62.42s (0:01:02)

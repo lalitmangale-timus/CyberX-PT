@@ -1,0 +1,76 @@
+============================= test session starts =============================
+platform win32 -- Python 3.12.10, pytest-8.3.4, pluggy-1.7.0 -- C:\Users\lalit\Desktop\CyberX-PT-Tool\WebSentinel\.venv\Scripts\python.exe
+cachedir: .pytest_cache
+rootdir: c:\Users\lalit\Desktop\CyberX-PT-Tool\WebSentinel\backend
+plugins: anyio-4.16.0
+collecting ... collected 61 items
+
+tests/test_ai.py::test_status_states_and_gpu_honesty PASSED              [  1%]
+tests/test_ai.py::test_all_features_complete_and_scan_data_unchanged PASSED [  3%]
+tests/test_ai.py::test_cache_by_evidence_model_prompt PASSED             [  4%]
+tests/test_ai.py::test_bad_model_output_rejected[malformed-malformed_output] PASSED [  6%]
+tests/test_ai.py::test_bad_model_output_rejected[invented-invalid_evidence_reference] PASSED [  8%]
+tests/test_ai.py::test_bad_model_output_rejected[no_fact_ref-unsupported_fact] PASSED [  9%]
+tests/test_ai.py::test_timeout_retries_then_fails_without_silent_fallback PASSED [ 11%]
+tests/test_ai.py::test_unavailable_model_fails_honestly PASSED           [ 13%]
+tests/test_ai.py::test_cancel_running_job PASSED                         [ 14%]
+tests/test_ai.py::test_explicit_rule_based_is_labelled_not_ai PASSED     [ 16%]
+tests/test_ai.py::test_cloud_requires_admin_toggle_and_project_consent PASSED [ 18%]
+tests/test_ai.py::test_untrusted_endpoint_and_key_masking PASSED         [ 19%]
+tests/test_ai.py::test_redaction_and_prompt_injection PASSED             [ 21%]
+tests/test_ai.py::test_cross_project_isolation_and_active_assessment PASSED [ 22%]
+tests/test_ai.py::test_human_review_edit_and_csv_export PASSED           [ 24%]
+tests/test_ai.py::test_coverage_denominators_and_risk_ranking PASSED     [ 26%]
+tests/test_ai.py::test_ml_artifacts_never_unsafely_loaded PASSED         [ 27%]
+tests/test_ai.py::test_feature_toggle_and_validation PASSED              [ 29%]
+tests/test_ai.py::test_connection_test_uses_synthetic_data PASSED        [ 31%]
+tests/test_ai.py::test_restart_marks_unfinished_jobs_failed PASSED       [ 32%]
+tests/test_ai.py::test_anthropic_adapter_uses_sdk_shape_and_handles_refusal PASSED [ 34%]
+tests/test_ai_real.py::test_real_local_model_on_lab_evidence SKIPPED     [ 36%]
+tests/test_lifecycle.py::test_fresh_install_is_empty PASSED              [ 37%]
+tests/test_lifecycle.py::test_rejections PASSED                          [ 39%]
+tests/test_lifecycle.py::test_private_target_rejected_without_lab_policy PASSED [ 40%]
+tests/test_lifecycle.py::test_full_assessment_against_lab PASSED         [ 42%]
+tests/test_lifecycle.py::test_csv_formula_injection_from_target_content PASSED [ 44%]
+tests/test_lifecycle.py::test_pause_resume_cancel_keeps_partial_results PASSED [ 45%]
+tests/test_lifecycle.py::test_unreachable_target_fails_honestly PASSED   [ 47%]
+tests/test_lifecycle.py::test_tool_preferences_persist_and_reset PASSED  [ 49%]
+tests/test_lifecycle.py::test_registry_reports_missing_tools PASSED      [ 50%]
+tests/test_lifecycle.py::test_persistence_and_restart_recovery PASSED    [ 52%]
+tests/test_lifecycle.py::test_https_lab_tls_checks PASSED                [ 54%]
+tests/test_real_tools.py::test_real_tools_against_lab SKIPPED (set W...) [ 55%]
+tests/test_scope.py::test_normalize_rejects[-invalid_target] PASSED      [ 57%]
+tests/test_scope.py::test_normalize_rejects[ftp://example.com-unsupported_protocol] PASSED [ 59%]
+tests/test_scope.py::test_normalize_rejects[file:///etc/passwd-unsupported_protocol] PASSED [ 60%]
+tests/test_scope.py::test_normalize_rejects[javascript:alert(1)-invalid_target] PASSED [ 62%]
+tests/test_scope.py::test_normalize_rejects[https://user:pass@example.com-credentials_in_url] PASSED [ 63%]
+tests/test_scope.py::test_normalize_rejects[https://user@example.com-credentials_in_url] PASSED [ 65%]
+tests/test_scope.py::test_normalize_rejects[https://exa mple.com-invalid_target] PASSED [ 67%]
+tests/test_scope.py::test_normalize_rejects[https://example.com:99999-invalid_target] PASSED [ 68%]
+tests/test_scope.py::test_normalize_rejects[https://exa_mple!.com-invalid_target] PASSED [ 70%]
+tests/test_scope.py::test_normalize_accepts_domain_url_ip PASSED         [ 72%]
+tests/test_scope.py::test_policy_blocks_private_metadata_and_self PASSED [ 73%]
+tests/test_scope.py::test_allowlist PASSED                               [ 75%]
+tests/test_scope.py::test_scope_origins PASSED                           [ 77%]
+tests/test_scope.py::test_redaction_and_formula_escaping PASSED          [ 78%]
+tests/test_scope.py::test_connected_peer_is_validated_even_if_dns_check_passes PASSED [ 80%]
+tests/test_scope.py::test_out_of_scope_url_and_budget PASSED             [ 81%]
+tests/test_tool_adapters.py::test_argv_is_scope_bound_and_conservative PASSED [ 83%]
+tests/test_tool_adapters.py::test_parsers_normalize_and_filter_scope PASSED [ 85%]
+tests/test_tool_adapters.py::test_timeout_kills_wrapper_grandchildren PASSED [ 86%]
+tests/test_ui_ai.py::test_ai_intelligence_page_and_contextual_actions PASSED [ 88%]
+tests/test_ui_live.py::test_live_mode_end_to_end PASSED                  [ 90%]
+tests/test_ui_live.py::test_demo_mode_from_server_makes_no_api_calls PASSED [ 91%]
+tests/test_ui_parity.py::test_demo_pages_match_reference[light-1366-900] PASSED [ 93%]
+tests/test_ui_parity.py::test_demo_pages_match_reference[light-390-844] PASSED [ 95%]
+tests/test_ui_parity.py::test_demo_pages_match_reference[dark-1366-900] PASSED [ 96%]
+tests/test_ui_parity.py::test_demo_pages_match_reference[dark-390-844] PASSED [ 98%]
+tests/test_ui_parity.py::test_demo_scan_flow_offline PASSED              [100%]
+
+============================== warnings summary ===============================
+..\.venv\Lib\site-packages\starlette\testclient.py:40
+  C:\Users\lalit\Desktop\CyberX-PT-Tool\WebSentinel\.venv\Lib\site-packages\starlette\testclient.py:40: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = typing.Callable[[], typing.ContextManager[anyio.abc.BlockingPortal]]
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+============= 59 passed, 2 skipped, 1 warning in 82.79s (0:01:22) =============
